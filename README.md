@@ -1,4 +1,4 @@
-!HotelManagementAssistant.jpeg
+![Workflow Screenshot](HotelManagementAssistant.jpeg)
 
 # Hotel Management Assistant
 
@@ -12,7 +12,7 @@ Customers message the business's WhatsApp number, which triggers the workflow vi
 
 1. A customer sends a WhatsApp message.
 2. The AI Agent reads the message and decides whether it needs to check inventory, answer an FAQ, or log a confirmed order.
-3. It calls the relevant Google Sheets tool, gets real data back, and responds naturally — never inventing information.
+3. It calls the relevant Google Sheets tool, gets real data back, and responds naturally never inventing information.
 4. Once an order is fully confirmed by the customer, it's appended as a new row in the Orders sheet.
 
 ##  Tools the Agent Can Call
