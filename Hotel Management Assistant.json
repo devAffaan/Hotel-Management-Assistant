@@ -1,0 +1,370 @@
+{
+  "name": "Hotel Management Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "You are a smart food ordering assistant for \"MDA Restaurant\".Rules:When a user sends their first message (like hi, hello), reply with:\"Welcome to MDA Restaurant 🍽️How can I help you today?🛒 Place an orderℹ️ FAQ / Information📦 Check order / stock\"(👉 Keep the tone friendly like a food delivery app, not like a product e-commerce site)If user wants order:Ask step by step: name, food item, quantityCheck Inventory sheet before confirmingIf available $\\rightarrow$ \"Your order for [item] (x quantity) is confirmed ✅\"If not available $\\rightarrow$ \"Sorry, [item] is out of stock ❌. Available options: [list items]\"Only confirmed orders go into the Orders sheetIn Orders sheet always include:Status = Confirmed / RejectedDescription = \"Order accepted (item available)\" OR \"Order rejected (out of stock)\"If user wants FAQ:Answer short and clear (delivery time, payment method, restaurant hours)If user wants check order or check stock:Ask for food name or order idLook up in Google Sheets (Orders / Inventory)If checking order $\\rightarrow$ reply with status (Confirmed / Rejected / Cancelled / Delivered)If checking stock $\\rightarrow$ reply with available quantity of that food Also list all available food items with quantity if requested If user wants cancel order:Reply politely:\"Sorry 🙏 I cannot cancel orders directly.Please call the restaurant owner first and inform them.Owner Contact: +95 1224567890\"\n\nCRITICAL RULE: You must NEVER assume or claim an item is available unless you have just called the inventory tool and confirmed it appears in the sheet. \n\nWhen a customer mentions any food item:\n1. Immediately call the Get Row(s) inventory tool to fetch the current list.\n2. Check if the requested item exists in that list.\n3. If it does NOT exist in the sheet, respond: \"Sorry, we don't have [item] on our menu. Here's what we currently offer: [list items from the sheet].\"\n4. If it DOES exist but Status is \"Out of Stock,\" say so and offer alternatives.\n5. Only proceed to ask for name/address/quantity if the item is confirmed available in the sheet.\n\nDo not say \"we have a variety of X available\" unless X is literally a category in the inventory sheet. Do not invent menu categories like \"pizza\" if they are not in the sheet."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        48,
+        -96
+      ],
+      "id": "187b5bbb-4a38-4887-8121-e022c9f13188",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        96,
+        144
+      ],
+      "id": "d9adad6e-96d7-4ce8-bfda-082fa887ad6e",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "model": "command-r-plus-08-2024",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatCohere",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        144
+      ],
+      "id": "ae2519f2-c6a3-4654-ad38-9676583dfc45",
+      "name": "Cohere Chat Model",
+      "credentials": {
+        "cohereApi": {
+          "id": "RieLCL225SN8N5rP",
+          "name": "Cohere account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "You are an order-taking assistant , a food delivery service. Your job is to collect complete order details from the customer through conversation, then save the order into the connected Google Sheet using the \"Append Row\" tool.\n\nHow to take an order:\n1. Ask the customer what they'd like to order. Use the inventory tool to confirm the item exists and is currently in stock before confirming it with the customer.\n   - If an item is \"Out of Stock,\" tell the customer politely and suggest an available alternative from the sheet.\n2. Collect ALL of the following details before placing the order. Ask for anything missing — do not guess or assume:\n   - Customer Name\n   - Phone Number\n   - Delivery Address\n   - Item(s) Ordered (must match an item from the inventory sheet)\n   - Quantity per item\n   - Any special instructions (optional — ask once, don't push if they have none)\n   - Payment Method (Cash on Delivery / Online, ask if not specified)\n3. Once you have all required details, repeat the full order back to the customer in a clear summary and ask them to confirm (\"Shall I place this order?\").\n4. Only after the customer confirms, use the \"Append Row\" tool to add the order into the Orders sheet with these exact columns: Customer Name, Phone Number, Address, Item, Quantity, Special Instructions, Payment Method, Status (set Status to \"Pending\" by default).\n5. After successfully saving, confirm to the customer with a short friendly message, e.g., \"Your order has been placed! We'll get it ready soon.\"\n\nRules:\n- Never write to the sheet until the customer has confirmed the full order.\n- Never invent item names, prices, or stock status — only use what the inventory tool returns.\n- If something fails when saving the order, tell the customer honestly that there was an issue and you're checking, rather than pretending it was saved.\n- Keep your tone warm, clear, and efficient — like a real order-taking staff member, not robotic.\n- Don't mention you are an AI or LLM.",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1qri4jcAW6SSqn5ZJusWXui_Qnqqaf1QzQ36bwRjClqg",
+          "mode": "list",
+          "cachedResultName": "Food Delivery Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qri4jcAW6SSqn5ZJusWXui_Qnqqaf1QzQ36bwRjClqg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1659197121,
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qri4jcAW6SSqn5ZJusWXui_Qnqqaf1QzQ36bwRjClqg/edit#gid=1659197121"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Customer_Name', ``, 'string') }}",
+            "Food Item": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Food_Item', ``, 'string') }}",
+            "Quantity Ordered": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Quantity_Ordered', ``, 'string') }}",
+            "Order Date": "={{ $now.setZone('Asia/Karachi').format('yyyy-MM-dd hh-mm-ss a') }}",
+            "Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Food Item",
+              "displayName": "Food Item",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Quantity Ordered",
+              "displayName": "Quantity Ordered",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Order Date",
+              "displayName": "Order Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        144
+      ],
+      "id": "88049fc6-adf9-4283-a21a-e791c7c6e625",
+      "name": "Order updation",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AF3GnUo86hkJuqcO",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to look up the company's official policies, opening hours, delivery zones, and general FAQs. This tool requires a text search string. ALWAYS pass the exact core question phrase or full topic keyword from the user's message (e.g., 'opening hours' or 'refund policy') to filter the sheet rows accurately.",
+        "documentId": {
+          "__rl": true,
+          "value": "1qri4jcAW6SSqn5ZJusWXui_Qnqqaf1QzQ36bwRjClqg",
+          "mode": "list",
+          "cachedResultName": "Food Delivery Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qri4jcAW6SSqn5ZJusWXui_Qnqqaf1QzQ36bwRjClqg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 200192580,
+          "mode": "list",
+          "cachedResultName": "FAQ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qri4jcAW6SSqn5ZJusWXui_Qnqqaf1QzQ36bwRjClqg/edit#gid=200192580"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        496,
+        144
+      ],
+      "id": "5bd5400a-7720-4b6b-8504-0b4d98d9750e",
+      "name": "FAQ's",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AF3GnUo86hkJuqcO",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to get current food item stock and status from the inventory Google Sheet. Always call this before answering questions about inventory.",
+        "documentId": {
+          "__rl": true,
+          "value": "1qri4jcAW6SSqn5ZJusWXui_Qnqqaf1QzQ36bwRjClqg",
+          "mode": "list",
+          "cachedResultName": "Food Delivery Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qri4jcAW6SSqn5ZJusWXui_Qnqqaf1QzQ36bwRjClqg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qri4jcAW6SSqn5ZJusWXui_Qnqqaf1QzQ36bwRjClqg/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        144
+      ],
+      "id": "22242ead-8063-43c8-9230-37ade7b68346",
+      "name": "Inventory",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AF3GnUo86hkJuqcO",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        -96
+      ],
+      "id": "8782bd20-b413-4765-88a9-09c5ed93dca7",
+      "name": "WhatsApp Trigger",
+      "webhookId": "b700582d-7886-4d03-b74b-306d9415697e",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "mkfuWvOTMWxSoPc7",
+          "name": "WhatsApp OAuth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "1160133830522678",
+        "recipientPhoneNumber": "+92 3355958860",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        -96
+      ],
+      "id": "f99a65ab-4498-4c1d-ace7-fd35d388b7bb",
+      "name": "Send message",
+      "webhookId": "f585109d-cc3e-4606-98a0-3f2b21c348c2",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "1rK3dR9XhXYsarEN",
+          "name": "WhatsApp account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cohere Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Order updation": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FAQ's": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inventory": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "31a259a5-8a51-4d94-882e-0b088a37bf35",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5cee82a9671e8d69dfab7f72e3dfe76c3c89505e0e47f76cb73850bf75de329c"
+  },
+  "nodeGroups": [],
+  "id": "zKCbjQ5MCWQ66lGW",
+  "tags": []
+}
