@@ -1,12 +1,12 @@
-![Workflow Screenshot](images/HotelManagementAssistant.jpeg)
+!HotelManagementAssistant.jpeg
 
 # Hotel Management Assistant
 
-An AI-powered WhatsApp agent built in **n8n** that acts as a virtual manager for a food delivery / hospitality business — handling customer conversations end-to-end, from menu questions to placing orders, directly inside WhatsApp.
+An AI-powered WhatsApp agent built in **n8n** that acts as a virtual manager for a food delivery / hospitality business handling customer conversations end-to-end, from menu questions to placing orders, directly inside WhatsApp.
 
 ##  Overview
 
-Customers message the business's WhatsApp number, which triggers the workflow via the **WhatsApp Trigger** node. An **AI Agent**, powered by **Cohere**, interprets the message and decides which tool it needs to call, then replies through the **Send Message** node — all within a single WhatsApp conversation thread. The agent is designed to act like a real manager: it never guesses at stock or menu items, always checks real data before responding, and only logs an order once the customer has confirmed everything.
+Customers message the business's WhatsApp number, which triggers the workflow via the **WhatsApp Trigger** node. An **AI Agent**, powered by **Cohere**, interprets the message and decides which tool it needs to call, then replies through the **Send Message** node all within a single WhatsApp conversation thread. The agent is designed to act like a real manager: it never guesses at stock or menu items, always checks real data before responding, and only logs an order once the customer has confirmed everything.
 
 ##  How It Works
 
@@ -17,13 +17,13 @@ Customers message the business's WhatsApp number, which triggers the workflow vi
 
 ##  Tools the Agent Can Call
 
-**Inventory (Read)** — Checks current stock and availability of food items before confirming anything to the customer.
+**Inventory (Read)** : Checks current stock and availability of food items before confirming anything to the customer.
 
-**FAQ's (Read)** — Answers general questions like delivery hours, payment methods, and delivery areas.
+**FAQ's (Read)** : Answers general questions like delivery hours, payment methods, and delivery areas.
 
-**Order Updation (Append)** — Logs a new row into the Orders sheet once the customer has confirmed their full order.
+**Order Updation (Append)** : Logs a new row into the Orders sheet once the customer has confirmed their full order.
 
-Keeping these as three separate sheets — rather than one — makes the agent's tool selection more accurate and lets non-technical staff update inventory or FAQs without ever touching the workflow itself.
+Keeping these as three separate sheets rather than one makes the agent's tool selection more accurate and lets non-technical staff update inventory or FAQs without ever touching the workflow itself.
 
 ##  Memory
 
@@ -33,7 +33,7 @@ A **Simple Memory** node tracks the conversation per chat session, so the agent 
 
 n8n (workflow automation / agent orchestration), WhatsApp Business Cloud API (messaging channel), Cohere (chat model powering the AI Agent), Google Sheets API (inventory, FAQs, and order storage).
 
-## 🚀 How to Use
+##  How to Use
 
 1. Download `workflow.json` from this repo.
 2. In n8n, go to Workflows → Import from File.
